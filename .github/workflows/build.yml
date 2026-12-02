@@ -18,7 +18,7 @@ env:
 jobs:
   # ─── Linux: build amd64 and arm64 via cross-compile ───────────────────────
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Parse version
@@ -27,21 +27,21 @@ jobs:
 
       - name: Cache llama-server linux/amd64
         id: cache-amd64
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: bin/llama-server/linux_amd64/llama-server
           key: llama-server-${{ steps.ver.outputs.v }}-linux-amd64
 
       - name: Cache llama-server linux/amd64 (Vulkan)
         id: cache-vulkan
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: bin/llama-server/linux_amd64_vulkan/llama-server
           key: llama-server-${{ steps.ver.outputs.v }}-linux-amd64-vulkan
 
       - name: Cache llama-server linux/arm64
         id: cache-arm64
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: bin/llama-server/linux_arm64/llama-server
           key: llama-server-${{ steps.ver.outputs.v }}-linux-arm64
@@ -144,7 +144,7 @@ jobs:
           tar -czf "dist/llama-server_linux_arm64.tar.gz" -C bin/llama-server/linux_arm64 llama-server
           cd dist && sha256sum *.tar.gz > checksums_linux.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: llama-linux
           path: dist/
@@ -169,7 +169,7 @@ jobs:
 
       - name: Cache llama-server darwin/${{ matrix.arch }}
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: bin/llama-server/darwin_${{ matrix.arch }}/llama-server
           key: llama-server-${{ steps.ver.outputs.v }}-darwin-${{ matrix.arch }}
@@ -231,7 +231,7 @@ jobs:
           cd dist && shasum -a 256 "llama-server_darwin_${{ matrix.arch }}.tar.gz" \
             > "checksums_darwin_${{ matrix.arch }}.txt"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: llama-darwin-${{ matrix.arch }}
           path: dist/
@@ -239,7 +239,7 @@ jobs:
 
   # ─── Windows: amd64 via MinGW cross-compile from Linux ─────────────────────
   windows:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Parse version
@@ -248,7 +248,7 @@ jobs:
 
       - name: Cache llama-server windows/amd64
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: bin/llama-server/windows_amd64/llama-server.exe
           key: llama-server-${{ steps.ver.outputs.v }}-windows-amd64
@@ -302,7 +302,7 @@ jobs:
           cd ../../../dist
           sha256sum llama-server_windows_amd64.zip > checksums_windows.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: llama-windows
           path: dist/
@@ -310,34 +310,34 @@ jobs:
 
   # ─── Release: collect artifacts, merge checksums, publish ─────────────────
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     needs: [linux, macos, windows]
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Parse version
         id: ver
         run: echo "v=${LLAMA_VERSION#llama-}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: llama-linux
           path: dist/
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: llama-darwin-arm64
           path: dist/
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: llama-darwin-amd64
           path: dist/
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: llama-windows
           path: dist/
